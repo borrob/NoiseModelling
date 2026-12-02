@@ -231,12 +231,20 @@ public class PathFinder {
                         sourceList.add(new SourcePointInfo(srcIndex, sourcePk, ptpos, 1., orientation));
                     }
                 } else if (source instanceof LineString) {
-                    addLineSource((LineString) source, receiverPointInfo.getCoordinates(), srcIndex, sourceList);
+                    if (this.data.lineSourceSpacingRatio < 0) {
+                        addLineSourceAlt((LineString) source, receiverPointInfo.getCoordinates(), srcIndex, sourceList);
+                    } else {
+                        addLineSource((LineString) source, receiverPointInfo.getCoordinates(), srcIndex, sourceList);
+                    }
                 } else if (source instanceof MultiLineString) {
                     for (int id = 0; id < source.getNumGeometries(); id++) {
                         Geometry subGeom = source.getGeometryN(id);
                         if (subGeom instanceof LineString) {
-                            addLineSource((LineString) subGeom, receiverPointInfo.getCoordinates(), srcIndex, sourceList);
+                            if (this.data.lineSourceSpacingRatio < 0) {
+                                addLineSourceAlt((LineString) subGeom, receiverPointInfo.getCoordinates(), srcIndex, sourceList);
+                            } else {
+                                addLineSource((LineString) subGeom, receiverPointInfo.getCoordinates(), srcIndex, sourceList);
+                            }
                         }
                     }
                 } else {
@@ -996,9 +1004,9 @@ public class PathFinder {
         LengthIndexedLine indexedLine = new LengthIndexedLine(source);
         double index = indexedLine.project(closest);
 
-        double segmentSizeConstraint = max(1, receiverCoord.distance3D(closest) / this.data.lineSourceSpacingRatio);
+        double segmentSizeConstraint = max(1, receiverCoord.distance3D(closest) / abs(this.data.lineSourceSpacingRatio));
         if (isNaN(segmentSizeConstraint)) {
-            segmentSizeConstraint = max(1, receiverCoord.distance(closest) / this.data.lineSourceSpacingRatio);
+            segmentSizeConstraint = max(1, receiverCoord.distance(closest) / abs(this.data.lineSourceSpacingRatio));
         }
         double start = indexedLine.getStartIndex();
         double end = indexedLine.getEndIndex();
