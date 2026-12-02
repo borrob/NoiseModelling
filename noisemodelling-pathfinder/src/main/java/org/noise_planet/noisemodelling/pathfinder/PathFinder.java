@@ -18,7 +18,9 @@ import org.locationtech.jts.algorithm.*;
 import org.locationtech.jts.geom.*;
 import org.locationtech.jts.geom.impl.CoordinateArraySequenceFactory;
 import org.locationtech.jts.io.WKTWriter;
+import org.locationtech.jts.linearref.LengthIndexedLine;
 import org.locationtech.jts.math.Vector3D;
+import org.locationtech.jts.operation.distance.DistanceOp;
 import org.locationtech.jts.triangulate.quadedge.Vertex;
 import org.noise_planet.noisemodelling.pathfinder.profilebuilder.ProfileBuilder;
 import org.noise_planet.noisemodelling.pathfinder.path.*;
@@ -973,6 +975,75 @@ public class PathFinder {
                 sourceList.add(new SourcePointInfo(srcIndex, sourcePk, pt, li, orientation));
             }
         }
+    }
+
+    /**
+     * @param source
+     * @param receiverCoord
+     * @param srcIndex
+     * @param sourceList
+     * @return
+     */
+    void addLineSourceAlt(LineString source, Coordinate receiverCoord, int srcIndex, List<SourcePointInfo> sourceList) {
+
+        if (source.getLength() < 0.001) {
+            return;
+        }
+
+        // Get the position of closest point of receiver along the source line
+        Point receiverPoint = source.getFactory().createPoint(receiverCoord);
+        Coordinate closest = DistanceOp.nearestPoints(source, receiverPoint)[0];
+        LengthIndexedLine indexedLine = new LengthIndexedLine(source);
+        double index = indexedLine.project(closest);
+
+        double segmentSizeConstraint = max(1, receiverCoord.distance3D(closest) / this.data.lineSourceSpacingRatio);
+        if (isNaN(segmentSizeConstraint)) {
+            segmentSizeConstraint = max(1, receiverCoord.distance(closest) / this.data.lineSourceSpacingRatio);
+        }
+        double start = indexedLine.getStartIndex();
+        double end = indexedLine.getEndIndex();
+        double left = index - segmentSizeConstraint/2.;
+        double right = index + segmentSizeConstraint/2.;
+        if(left <= start) {
+            left = start;
+            right = Math.min(end, left + segmentSizeConstraint);
+        }
+        if(right > end) {
+            right = end;
+            left = Math.max(start, right - segmentSizeConstraint);
+        }
+
+        // Get three sections of source:
+        LineString first = (LineString) indexedLine.extractLine(start, left);
+        LineString middle = (LineString) indexedLine.extractLine(left, right);
+        LineString last = (LineString) indexedLine.extractLine(right, end);
+
+        if (!middle.isEmpty() && middle.getLength() > 0.001) {
+            Coordinate pt = indexedLine.extractPoint((left + right) / 2.);
+            if (pt.distance(receiverCoord) < data.maxSrcDist) {
+                // use the orientation computed from the line source coordinates
+                Vector3D v = new Vector3D(middle.getStartPoint().getCoordinate(), middle.getEndPoint().getCoordinate());
+                Orientation orientation;
+                if (data.sourcesPk.size() > srcIndex && data.sourceOrientation.containsKey(data.sourcesPk.get(srcIndex))) {
+                    // If the line source already provide an orientation then alter the line orientation
+                    orientation = data.sourceOrientation.get(data.sourcesPk.get(srcIndex));
+                    orientation = Orientation.fromVector(
+                            Orientation.rotate(new Orientation(orientation.yaw, orientation.roll, 0),
+                                    v.normalize()), orientation.roll);
+                } else {
+                    orientation = Orientation.fromVector(Orientation.rotate(new Orientation(0, 0, 0), v.normalize()), 0);
+                }
+                long sourcePk = srcIndex;
+                if (srcIndex < data.sourcesPk.size()) {
+                    sourcePk = data.sourcesPk.get(srcIndex);
+                }
+                sourceList.add(new SourcePointInfo(srcIndex, sourcePk, pt, middle.getLength(), orientation));
+            }
+        }
+
+        //Recursively find sourceList additions for the other two line strings.
+        if (!first.isEmpty() && first.getLength() > 0.001) {addLineSourceAlt(first, receiverCoord, srcIndex, sourceList);}
+        if (!last.isEmpty() && last.getLength() > 0.001) {addLineSourceAlt(last, receiverCoord, srcIndex, sourceList);}
     }
 
     public enum ComputationSide {LEFT, RIGHT}

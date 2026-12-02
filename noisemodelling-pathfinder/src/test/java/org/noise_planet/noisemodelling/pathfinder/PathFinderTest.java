@@ -1646,13 +1646,21 @@ public class PathFinderTest {
         WKTReader wktReader  = new WKTReader();
         LineString source = (LineString)wktReader.read("LINESTRING(10 10,20 10, 50 10)");
         Coordinate receiver = new Coordinate(25, 5);
-        List<PathFinder.SourcePointInfo> sourceList = new ArrayList<>();
         int srcIndex = 1;
-
         Scene sc = new Scene();
         PathFinder pf = new PathFinder(sc);
+
+        //Normal procedure
+        List<PathFinder.SourcePointInfo> sourceList = new ArrayList<>();
         pf.addLineSource(source, receiver, srcIndex, sourceList);
         assertEquals(12, sourceList.size());
         assertEquals(3.3333, sourceList.getFirst().li, 0.001);
+
+        //Alternative
+        List<PathFinder.SourcePointInfo> sourceListAlt = new ArrayList<>();
+        pf.addLineSourceAlt(source, receiver, srcIndex, sourceListAlt);
+        assertEquals(10, sourceListAlt.size());
+        assertEquals(2.5, sourceListAlt.getFirst().li, 0.001);
+        assert(sourceListAlt.getFirst().li < sourceListAlt.getLast().li);
     }
 }
