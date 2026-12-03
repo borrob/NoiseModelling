@@ -1644,8 +1644,8 @@ public class PathFinderTest {
     @Test
     public void testAddingLinesource() throws ParseException {
         WKTReader wktReader  = new WKTReader();
-        LineString source = (LineString)wktReader.read("LINESTRING(10 10,20 10, 50 10)");
-        Coordinate receiver = new Coordinate(25, 5);
+        LineString source = (LineString)wktReader.read("LINESTRING(10 10 1,20 10 1, 50 10 1)");
+        Coordinate receiver = new Coordinate(25, 5, 1);
         int srcIndex = 1;
         Scene sc = new Scene();
         PathFinder pf = new PathFinder(sc);
@@ -1653,8 +1653,8 @@ public class PathFinderTest {
         //Normal procedure
         List<PathFinder.SourcePointInfo> sourceList = new ArrayList<>();
         pf.addLineSource(source, receiver, srcIndex, sourceList);
-        assertEquals(12, sourceList.size());
-        assertEquals(3.3333, sourceList.getFirst().li, 0.001);
+        assertEquals(16, sourceList.size());
+        assertEquals(2.500, sourceList.getFirst().li, 0.001);
 
         //Alternative
         List<PathFinder.SourcePointInfo> sourceListAlt = new ArrayList<>();
