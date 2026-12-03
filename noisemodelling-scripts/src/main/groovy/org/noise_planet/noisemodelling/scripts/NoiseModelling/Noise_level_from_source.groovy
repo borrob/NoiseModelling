@@ -441,9 +441,6 @@ def exec(Connection connection, Map input, ProgressVisitor progress) {
     }
 
     double confLineSourceSpacingRatio = input.getOrDefault("confLineSourceSpacingRatio", 2.0) as Double
-    if (confLineSourceSpacingRatio <= 0) {
-        throw new IllegalArgumentException("Error : confLineSourceSpacingRatio must be greater than 0.")
-    }
 
     boolean receiversZisAltitude = input.getOrDefault("confReceiversZIsAltitude", false) as Boolean
     boolean sourcesZisAltitude = input.getOrDefault("confSourcesZIsAltitude", false) as Boolean
