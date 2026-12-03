@@ -986,10 +986,19 @@ public class PathFinder {
     }
 
     /**
-     * @param source
-     * @param receiverCoord
-     * @param srcIndex
-     * @param sourceList
+     * Alternative way of adding a line source
+     *
+     * Whilst addLineSource uses the same segment length li for the entire line source, this alternative method uses
+     * longer segment lengths when the source moves further away from the receiver point. It takes out the first segment
+     * (based on the closest point of the receiver on the line source) and then treats the remaining parts as new line
+     * sources. New closest points are calculated and new segment lengths are determined.
+     *
+     * This alternative version allows for high detail close to the receiver and less detail (and thus speed) further
+     * away from the receiver point.
+     * @param source The line source to be segmented
+     * @param receiverCoord Coordinate of the receiver point
+     * @param srcIndex Index of the source (as part of the input for sourceList)
+     * @param sourceList List of source points to be filled by this function
      * @return
      */
     void addLineSourceAlt(LineString source, Coordinate receiverCoord, int srcIndex, List<SourcePointInfo> sourceList) {
