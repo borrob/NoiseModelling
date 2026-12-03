@@ -280,7 +280,7 @@ inputs = [
         confLineSourceSpacingRatio: [
                 name       : 'Line source spacing ratio',
                 title      : 'Line source spacing ratio',
-                description: 'Dictates the density of source points created from a line sound source. A higher value means more points and finer discretization : DistanceBetweenPoints = DistanceSourceToReceiver / LineSourceSpacingRatio (this parameter)',
+                description: 'Dictates the density of source points created from a line sound source. A higher value means more points and finer discretization : DistanceBetweenPoints = DistanceSourceToReceiver / LineSourceSpacingRatio (this parameter). A negative value switches to an alternative method where segmentation length depends on the distance to the receiver per segment: high detail close by, less detail further away.',
                 default    : 2.0,
                 type       : Double.class
         ]

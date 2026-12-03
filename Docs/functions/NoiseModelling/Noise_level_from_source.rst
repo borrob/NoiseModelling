@@ -47,7 +47,7 @@ Mandatory inputs
    *   THE_GEOM  : the 3D geometry of the receivers (POINTZ)
    
    *   REFL_IGNOR  : optional maximum receiver-to-facade distance (FLOAT, in meters) below which reflection paths on the nearby facade are ignored. NULL or 0 disables this filter for the receiver. With regard to the population’s exposure to noise, it is recommended that the contribution due to reflection off the façade wall of the building where the resident lives should be disregarded. This offset is set to ensure that the contribution from the nearby wall is ignored. Use 0 to keep all reflections.
-
+   
    💡 This table can be generated from the WPS Blocks in the "Receivers" folder
 
    Type: ``String``
@@ -126,7 +126,7 @@ Optional inputs
    Default: ``70``
 
 ``confLineSourceSpacingRatio`` — *Line source spacing ratio*
-   Dictates the density of source points created from a line sound source. A higher value means more points and finer discretization : DistanceBetweenPoints = DistanceSourceToReceiver / LineSourceSpacingRatio (this parameter)
+   Dictates the density of source points created from a line sound source. A higher value means more points and finer discretization : DistanceBetweenPoints = DistanceSourceToReceiver / LineSourceSpacingRatio (this parameter). A negative value switches to an alternative method where segmentation length depends on the distance to the receiver per segment: high detail close by, less detail further away.
 
    Type: ``Double``
 
